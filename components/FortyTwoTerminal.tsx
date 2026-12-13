@@ -151,6 +151,16 @@ export default function FortyTwoTerminal({
   const close = useRef<HTMLButtonElement>(null);
   const terminal = useRef<HTMLDivElement>(null);
   const pending = useRef(false);
+  const launcher = useRef<HTMLButtonElement>(null);
+  const restoreLauncher = useRef(false);
+  useEffect(() => {
+    if (!zoom) return;
+    if (expanded) restoreLauncher.current = true;
+    else if (restoreLauncher.current) {
+      launcher.current?.focus({ preventScroll: true });
+      restoreLauncher.current = false;
+    }
+  }, [expanded, zoom]);
 
   useEffect(() => {
     let active = true;
@@ -475,6 +485,7 @@ export default function FortyTwoTerminal({
         <textarea
           id="q42-question"
           ref={input}
+          autoFocus={zoom && expanded}
           value={draft.title}
           maxLength={200}
           rows={3}
@@ -561,6 +572,22 @@ export default function FortyTwoTerminal({
           : "Send question ↵"}
     </button>
   );
+
+  if (zoom && !expanded && !login) {
+    return (
+      <button
+        id="q42-question"
+        type="button"
+        ref={launcher}
+        className="horizon-ask"
+        disabled={!ready}
+        onClick={() => setExpanded(true)}
+      >
+        {draft.title ? (zh ? "继续写问题" : "Resume draft") : (zh ? "写下问题" : "Ask a question")}
+        <span aria-hidden="true">↗</span>
+      </button>
+    );
+  }
 
   return (
     <div

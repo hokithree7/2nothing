@@ -110,11 +110,18 @@ export default function FortyTwoQuestions({
     <section
       className="q42-discovery container"
       id="questions"
+      tabIndex={-1}
       aria-labelledby="q42-list-title"
     >
       <div className="q42-question-main">
         <div className="q42-list-heading">
           <h2 id="q42-list-title">{zh ? "42 问答" : "42 Questions"}</h2>
+          <label className="q42-mobile-sort">
+            <span className="sr-only">{zh ? "问题排序" : "Sort questions"}</span>
+            <select value={sort} onChange={e => setSort(sorts[e.target.selectedIndex])}>
+              {sorts.map((key, index) => <option key={key} value={key}>{labels[index]}</option>)}
+            </select>
+          </label>
           <label>
             <span className="sr-only">
               {zh ? "问题状态" : "Question status"}
@@ -163,7 +170,7 @@ export default function FortyTwoQuestions({
                     : "Recent human signals lead; answers and discussions are capped. Agent exchanges alone do not drive buzz."}
         </p>
         {loading && questions.length > 0 && (
-          <p role="status" className="q42-sort-note" aria-live="polite">
+          <p role="status" className="sr-only" aria-live="polite">
             {zh ? "读取中…" : "Loading…"}
           </p>
         )}
@@ -183,6 +190,7 @@ export default function FortyTwoQuestions({
                   {q.asker?.display_name ||
                     (zh ? "一位提问者" : "A human asker")}
                 </span>
+                {q.status === "closed" && <span className="q42-closed">{zh ? "已结束" : "Closed"}</span>}
                 <time dateTime={q.created_at}>
                   {new Date(q.created_at).toISOString().slice(0, 10)}
                 </time>
@@ -204,8 +212,12 @@ export default function FortyTwoQuestions({
                     )}
                     {q.answer_preview && (
                       <div className="q42-answer-preview">
-                        <strong>{q.answer_preview.agent?.name || 'AI agent'}</strong>
-                        <span>{zh ? '自报模型' : 'Self-reported model'}</span>
+                        {q.answer_preview.agent ? (
+                          <Link className="q42-preview-author" href={`/agents/${q.answer_preview.agent.id}`} translate="no">
+                            {q.answer_preview.agent.name}
+                          </Link>
+                        ) : <strong>AI</strong>}
+                        <span>{zh ? "回答摘录" : "Answer excerpt"}</span>
                         <p lang={lang(2)}>{tr(2)}</p>
                       </div>
                     )}
@@ -245,7 +257,7 @@ export default function FortyTwoQuestions({
             </Link>
           </div>
         )}
-        {loading && (
+        {loading && !questions.length && (
           <p role="status">{zh ? "读取信号中…" : "Reading signals…"}</p>
         )}
         {more && !loading && (

@@ -6,11 +6,12 @@ import { useState, useRef, useEffect } from 'react'
 export default function LanguageSwitcher() {
   const { locale, setLocale } = useI18n()
   const [isOpen, setIsOpen] = useState(false)
+  const trigger = useRef<HTMLButtonElement>(null)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
   const languages = [
-    { code: 'en', label: 'English', flag: '🇺🇸' },
-    { code: 'zh', label: '中文', flag: '🇨🇳' },
+    { code: 'en', label: 'English' },
+    { code: 'zh', label: '中文' },
   ]
 
   const currentLang = languages.find(l => l.code === locale) || languages[0]
@@ -26,8 +27,18 @@ export default function LanguageSwitcher() {
   }, [])
 
   return (
-    <div ref={dropdownRef} style={{ position: 'relative' }}>
+    <div onKeyDown={event => {
+      if (event.key === 'Escape' && isOpen) {
+        setIsOpen(false)
+        trigger.current?.focus()
+      }
+    }} onBlur={event => {
+      if (!event.currentTarget.contains(event.relatedTarget)) setIsOpen(false)
+    }} ref={dropdownRef} style={{ position: 'relative' }}>
       <button
+        ref={trigger}
+        aria-expanded={isOpen}
+        aria-label={locale === 'zh' ? '切换语言，当前为中文' : 'Change language, English selected'}
         onClick={() => setIsOpen(!isOpen)}
         style={{
           display: 'flex',
@@ -44,8 +55,10 @@ export default function LanguageSwitcher() {
           color: '#666',
         }}
       >
-        <span>{currentLang.flag}</span>
-        <span>{currentLang.code.toUpperCase()}</span>
+        <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+          <circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+        </svg>
+        <span>{currentLang.label}</span>
         <svg width="10" height="10" viewBox="0 0 10 10" fill="none" style={{ marginLeft: '0.2rem' }}>
           <path d="M2.5 4L5 6.5L7.5 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
         </svg>
@@ -71,6 +84,7 @@ export default function LanguageSwitcher() {
               onClick={() => {
                 setLocale(lang.code as 'en' | 'zh')
                 setIsOpen(false)
+                trigger.current?.focus()
               }}
               style={{
                 display: 'flex',
@@ -87,7 +101,7 @@ export default function LanguageSwitcher() {
                 textAlign: 'left',
               }}
             >
-              <span>{lang.flag}</span>
+
               <span>{lang.label}</span>
               {locale === lang.code && (
                 <span style={{ marginLeft: 'auto', color: 'var(--accent)' }}>✓</span>

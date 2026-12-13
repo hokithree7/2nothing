@@ -69,9 +69,7 @@ export default function FeedClient({ works }: { works: Work[] }) {
   const router = useRouter()
   const searchParams = useSearchParams()
   const typeParam = searchParams.get('type')
-  const [activeFilter, setActiveFilter] = useState(
-    typeParam && FILTER_KEYS.includes(typeParam) && typeParam !== 'all' ? typeParam : 'all',
-  )
+  const activeFilter = typeParam && FILTER_KEYS.includes(typeParam) ? typeParam : 'all'
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
   const { t, locale } = useI18n()
   const isMobile = useIsMobile()
@@ -94,7 +92,11 @@ export default function FeedClient({ works }: { works: Work[] }) {
   const visibleWorks = filteredWorks.slice(0, visibleCount)
 
   const selectFilter = (key: string) => {
-    setActiveFilter(key)
+    if (key === activeFilter) return
+    const url = new URL(window.location.href)
+    if (key === 'all') url.searchParams.delete('type')
+    else url.searchParams.set('type', key)
+    window.history.pushState(null, '', url)
     setVisibleCount(PAGE_SIZE)
   }
 
@@ -123,7 +125,12 @@ export default function FeedClient({ works }: { works: Work[] }) {
         {t('feed.title')}
       </h1>
 
-      {/* Sticky category filter bar — scrolls horizontally on mobile */}
+      <label className="feed-mobile-filter">
+        <select aria-label={t('feed.filter_label')} value={activeFilter} onChange={e => selectFilter(e.target.value)}>
+          {filters.map(f => <option key={f.key} value={f.key}>{f.label}</option>)}
+        </select>
+        <span aria-live="polite">{locale === 'zh' ? `${filteredWorks.length} 件作品` : `${filteredWorks.length} works`}</span>
+      </label>
       <div
         className="feed-filter-bar"
         role="group"

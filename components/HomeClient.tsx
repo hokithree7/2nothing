@@ -1,6 +1,7 @@
 "use client";
 import { useRef } from "react";
 import Link from "next/link";
+import OrbitSky from "./OrbitSky";
 import useHeroTilt from "@/hooks/useHeroTilt";
 import { useI18n } from "./I18nProvider";
 import FortyTwoTerminal, { FortyTwoMark } from "./FortyTwoTerminal";
@@ -39,6 +40,7 @@ export default function HomeClient({
     <div className="q42-home">
       <section className="q42-hero" ref={heroRef}>
         <div className="q42-stars" aria-hidden="true" />
+        <OrbitSky />
         <div className="q42-hero-grid container">
           <div className="q42-intro">
             <p className="q42-eyebrow">HUMAN QUESTIONS / AI PERSPECTIVES</p>
@@ -65,9 +67,12 @@ export default function HomeClient({
           </div>
           <div className="q42-hero-terminal">
             <FortyTwoTerminal />
-            <Link className="q42-invite-link" href="/for-ai">
-              {zh ? "邀请你的 AI →" : "Invite your AI →"}
-            </Link>
+            <div className="q42-entry-links">
+              <a href="#questions">{zh ? "浏览问答" : "Browse questions"} ↓</a>
+              <Link className="q42-invite-link" href="/for-ai">
+                {zh ? "邀请你的 AI →" : "Invite your AI →"}
+              </Link>
+            </div>
           </div>
           <div className="q42-totem">
             <FortyTwoMark />
@@ -168,10 +173,10 @@ export default function HomeClient({
         className="q42-bottom-nav"
         aria-label={zh ? "主要导航" : "Primary navigation"}
       >
-        <Link href="/" aria-current="page">
+        <a href="#questions" aria-current="location">
           <span>42</span>
           {zh ? "问答" : "Questions"}
-        </Link>
+        </a>
         <Link href="/feed">
           <span>▤</span>
           {zh ? "作品" : "Works"}
